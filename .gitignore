@@ -1,0 +1,14 @@
+# Editor / OS junk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Build artifacts
+*.zip
+/dist/
+
+# Node sandbox files (in case anyone runs the smoke test)
+node_modules/
+.smoke*.mjs
+package-lock.json

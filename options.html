@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tech Affiliate Shortener &mdash; Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main>
+    <h1>Tech Affiliate Shortener</h1>
+
+    <p class="hint">
+      All values stay in your browser profile (chrome.storage.sync) and are
+      only sent to your own Shlink instance.
+    </p>
+
+    <form id="settings">
+
+      <fieldset>
+        <legend>Shlink (shared)</legend>
+
+        <label>
+          <span>Shlink base URL</span>
+          <input
+            type="url"
+            id="shlinkBase"
+            placeholder="https://s.example.com"
+            required
+          />
+          <small>Your Shlink instance, no trailing slash.</small>
+        </label>
+
+        <label>
+          <span>Shlink API key</span>
+          <input type="password" id="apiKey" autocomplete="off" required />
+          <small>Created in Shlink under <em>Manage API keys</em>. Needs the
+          <code>Create short URLs</code> role.</small>
+        </label>
+
+        <label>
+          <span>Extra Shlink tags (optional, comma separated)</span>
+          <input type="text" id="extraTags" placeholder="affiliate, blog" />
+          <small>Applied to every short URL on top of the per-provider tag.</small>
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" id="findIfExists" checked />
+          <span>Reuse existing short URL when one already maps to the same long URL</span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Amazon</legend>
+
+        <label class="checkbox">
+          <input type="checkbox" id="amazon_enabled" checked />
+          <span>Enabled</span>
+        </label>
+
+        <label>
+          <span>Wrapper base URL</span>
+          <input
+            type="url"
+            id="amazon_wrapperBase"
+            placeholder="https://geo.example.com/r"
+          />
+          <small>Endpoint of your <code>amazon-affiliate-geo-locate</code>
+          PHP wrapper, including <code>/r</code>. The wrapper handles geo
+          lookup and per-country tag injection itself.</small>
+        </label>
+
+        <label>
+          <span>Shlink tag</span>
+          <input type="text" id="amazon_shlinkTag" placeholder="amazon" />
+          <small>Applied to every Amazon short URL so they're easy to find later.</small>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ubiquiti (store.ui.com)</legend>
+
+        <label class="checkbox">
+          <input type="checkbox" id="ubiquiti_enabled" checked />
+          <span>Enabled</span>
+        </label>
+
+        <label>
+          <span>Affiliate ID (<code>a_aid</code>)</span>
+          <input type="text" id="ubiquiti_affiliateId" placeholder="your-affiliate-id" />
+          <small>The value Ubiquiti assigned to your Partner Program account
+          -- you can see it in the URL the official affiliate link uses.</small>
+        </label>
+
+        <label>
+          <span>Shlink tag</span>
+          <input type="text" id="ubiquiti_shlinkTag" placeholder="ubiquiti" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>eBay (ebay.com, ebay.co.uk, ebay.de, ...)</legend>
+
+        <label class="checkbox">
+          <input type="checkbox" id="ebay_enabled" checked />
+          <span>Enabled</span>
+        </label>
+
+        <label>
+          <span>Campaign ID (<code>campid</code>)</span>
+          <input type="text" id="ebay_campId" placeholder="5338xxxxxx" />
+          <small>Your eBay Partner Network campaign ID. Find it under EPN
+          dashboard -> Tools -> Campaigns. The regional rotation
+          (<code>mkrid</code>) is selected automatically from the URL's
+          TLD.</small>
+        </label>
+
+        <label>
+          <span>Custom ID (<code>customid</code>, optional)</span>
+          <input type="text" id="ebay_customId" placeholder="blog-post-3" />
+          <small>Free-form sub-tracking string that EPN reports back in
+          your stats. Leave blank if you don't use it.</small>
+        </label>
+
+        <label>
+          <span>Shlink tag</span>
+          <input type="text" id="ebay_shlinkTag" placeholder="ebay" />
+        </label>
+
+        <label>
+          <span>Slug suffix</span>
+          <input type="text" id="ebay_slugSuffix" placeholder="ebay" />
+          <small>Every eBay short URL Shlink mints will end in
+          <code>-&lt;suffix&gt;</code> for compliance. Default
+          <code>ebay</code>. The slug is
+          <code>&lt;random&gt;-&lt;suffix&gt;</code>.</small>
+        </label>
+
+        <label>
+          <span>Random prefix length</span>
+          <input type="number" id="ebay_slugLength" min="2" max="10" step="1" placeholder="4" />
+          <small>Number of case-sensitive alphanumeric chars before the
+          suffix. 4 gives ~14.7M possible slugs; the extension retries up
+          to 3 times on a collision.</small>
+        </label>
+      </fieldset>
+
+      <div class="row">
+        <button type="submit">Save</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

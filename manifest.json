@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "Tech Affiliate Shortener",
+  "short_name": "TechAff",
+  "version": "0.1.0",
+  "description": "On click, mints a Shlink short link for the current product page using the right affiliate strategy per supported store (Amazon geo-wrapper, Ubiquiti a_aid, ...).",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "clipboardWrite",
+    "notifications",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://*.amazon.com/*",
+    "https://*.amazon.co.uk/*",
+    "https://*.amazon.de/*",
+    "https://*.amazon.fr/*",
+    "https://*.amazon.it/*",
+    "https://*.amazon.es/*",
+    "https://*.amazon.ca/*",
+    "https://*.amazon.co.jp/*",
+    "https://*.amazon.in/*",
+    "https://*.amazon.com.au/*",
+    "https://*.amazon.com.br/*",
+    "https://*.amazon.com.mx/*",
+    "https://*.amazon.nl/*",
+    "https://*.amazon.se/*",
+    "https://*.amazon.pl/*",
+    "https://*.amazon.sg/*",
+    "https://*.amazon.com.tr/*",
+    "https://*.amazon.ae/*",
+    "https://*.amazon.sa/*",
+    "https://*.amazon.eg/*",
+    "https://store.ui.com/*",
+    "https://*.ebay.com/*",
+    "https://*.ebay.co.uk/*",
+    "https://*.ebay.de/*",
+    "https://*.ebay.fr/*",
+    "https://*.ebay.it/*",
+    "https://*.ebay.es/*",
+    "https://*.ebay.com.au/*",
+    "https://*.ebay.ca/*",
+    "https://*.ebay.at/*",
+    "https://*.ebay.be/*",
+    "https://*.ebay.ch/*",
+    "https://*.ebay.ie/*",
+    "https://*.ebay.nl/*",
+    "https://*.ebay.pl/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Create affiliate short link"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
