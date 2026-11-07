@@ -29,6 +29,7 @@ async function load() {
   $("amazon_enabled").checked = cfg.amazon.enabled !== false;
   $("amazon_wrapperBase").value = cfg.amazon.wrapperBase || "";
   $("amazon_shlinkTag").value = cfg.amazon.shlinkTag || "amazon";
+  $("amazon_warmToken").value = cfg.amazon.warmToken || "";
 
   $("ubiquiti_enabled").checked = cfg.ubiquiti.enabled !== false;
   $("ubiquiti_affiliateId").value = cfg.ubiquiti.affiliateId || "";
@@ -54,6 +55,7 @@ async function save(event) {
     enabled: $("amazon_enabled").checked,
     wrapperBase: $("amazon_wrapperBase").value.trim(),
     shlinkTag: $("amazon_shlinkTag").value.trim() || "amazon",
+    warmToken: $("amazon_warmToken").value.trim(),
   };
 
   const ubiquiti = {

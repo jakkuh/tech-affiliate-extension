@@ -23,7 +23,20 @@
 import { suffixedSlug } from "./slug.js";
 
 const AMAZON_HOST_RE =
-  /^(?:[a-z0-9-]+\.)*amazon\.(?:com|co\.uk|de|fr|it|es|ca|co\.jp|in|com\.au|com\.br|com\.mx|nl|se|pl|sg|com\.tr|ae|sa|eg)$/i;
+  /^(?:[a-z0-9-]+\.)*amazon\.(?:com|co\.uk|de|fr|it|es|ca|co\.jp|in|com\.au|com\.br|com\.mx|com\.be|nl|se|pl|sg|ie|com\.tr|ae|sa|eg)$/i;
+
+// Stores the geo wrapper has affiliate tags for (its `countries` config).
+// Links minted from any other Amazon store would be rejected by the wrapper
+// (HTTP 400), so we refuse them up front. Keep in sync with config.php.
+const AMAZON_WRAPPER_TLDS = new Set([
+  "com", "co.uk", "de", "fr", "it", "es", "ca", "co.jp", "se",
+  "com.au", "sg", "com.be", "nl", "pl", "ie",
+]);
+
+function amazonTld(url) {
+  const m = /amazon\.([a-z.]+)$/i.exec(hostOf(url));
+  return m ? m[1].toLowerCase() : "";
+}
 
 const UBIQUITI_HOST_RE = /^(?:[a-z0-9-]+\.)?store\.ui\.com$/i;
 
@@ -97,6 +110,7 @@ export const PROVIDERS = [
       enabled: true,
       wrapperBase: "",
       shlinkTag: "amazon",
+      warmToken: "",
     },
     matches(url) {
       return AMAZON_HOST_RE.test(hostOf(url));
@@ -106,6 +120,13 @@ export const PROVIDERS = [
       if (!p.wrapperBase) {
         throw new Error("Amazon wrapper base URL is not configured (Options).");
       }
+      const tld = amazonTld(url);
+      if (!AMAZON_WRAPPER_TLDS.has(tld)) {
+        throw new Error(
+          `amazon.${tld} isn't supported by the geo wrapper (no affiliate tag there). ` +
+            "Open the product on amazon.com and create the link from there.",
+        );
+      }
       const sep = p.wrapperBase.includes("?") ? "&" : "?";
       // The wrapper handles geo lookup + tag injection itself. We just
       // pass the original Amazon URL through.
@@ -113,6 +134,31 @@ export const PROVIDERS = [
     },
     shlinkTag(cfg) {
       return cfg.amazon?.shlinkTag || "amazon";
+    },
+    // Ask the wrapper to pre-resolve this product in every marketplace now,
+    // so the very first click on the new short link is already matched.
+    // Returns a short status string for the notification, or null if skipped.
+    async afterCreate(url, cfg) {
+      const p = cfg.amazon ?? {};
+      if (!p.wrapperBase || !p.warmToken) return null;
+      const endpoint = new URL("/warm", p.wrapperBase).toString();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        // Form-encoded POST = CORS "simple request" (no preflight).
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          body: new URLSearchParams({ token: p.warmToken, u: url }),
+          signal: ctrl.signal,
+        });
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) return `warm failed (${data?.error || resp.status})`;
+        return data?.queued ? "matching queued" : `not warmed: ${data?.reason || "unknown"}`;
+      } catch (err) {
+        return `warm failed (${err?.name === "AbortError" ? "timeout" : err?.message || err})`;
+      } finally {
+        clearTimeout(timer);
+      }
     },
     cleanTitle(raw) {
       // Amazon page titles vary by locale:

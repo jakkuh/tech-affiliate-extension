@@ -74,6 +74,15 @@
           <input type="text" id="amazon_shlinkTag" placeholder="amazon" />
           <small>Applied to every Amazon short URL so they're easy to find later.</small>
         </label>
+
+        <label>
+          <span>Warm token</span>
+          <input type="password" id="amazon_warmToken" autocomplete="off" />
+          <small>Must match <code>product_matching.warm_token</code> in the
+          wrapper's config. When set, each new link's product is matched in
+          every marketplace right away, so the first click already lands on
+          the right local product. Leave blank to skip.</small>
+        </label>
       </fieldset>
 
       <fieldset>

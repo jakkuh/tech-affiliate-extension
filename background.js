@@ -75,9 +75,19 @@ async function handleClick(tab) {
   }
 
   const copied = await copyToClipboard(shortUrl);
+
+  // Optional provider hook (Amazon: pre-warm product matching on the wrapper).
+  // Never blocks or fails link creation.
+  let extra = null;
+  try {
+    extra = (await provider.afterCreate?.(tab.url, cfg)) ?? null;
+  } catch (err) {
+    extra = `post-create step failed: ${err?.message ?? err}`;
+  }
+
   notify(
     copied ? `Copied (${provider.label})` : `Created (${provider.label}, copy failed)`,
-    shortUrl,
+    extra ? `${shortUrl}\n${extra}` : shortUrl,
     !copied,
   );
 
