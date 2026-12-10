@@ -5,6 +5,8 @@
 //   matches(url)  -> true when this provider handles the given URL.
 //   buildLongUrl(url, cfg) -> the URL we hand to Shlink as longUrl. Throws
 //                             on missing config so the user gets a useful error.
+//                             May be async (AliExpress calls its API here);
+//                             throw ProviderError for non-config failures.
 //   shlinkTag(cfg) -> tag applied to the Shlink record (defaults to id).
 //   cleanTitle(rawTitle, url) -> (optional) strip site-suffix junk from
 //                                the active tab's `<title>` so only the
@@ -21,6 +23,26 @@
 // host_permissions, and that's it -- background.js doesn't need to know.
 
 import { suffixedSlug } from "./slug.js";
+import {
+  isAliExpressUrl,
+  isShortLink as isAliExpressShortLink,
+  extractProductId as aliexpressProductId,
+  canonicalProductUrl as aliexpressCanonicalUrl,
+  resolveShortLink as resolveAliExpressShortLink,
+  generatePromotionLink as aliexpressPromotionLink,
+} from "./aliexpress.js";
+
+// Thrown by async buildLongUrl() when the provider is configured but the
+// remote step failed (e.g. AliExpress says the product isn't in the
+// affiliate program). background.js shows `title` and doesn't open the
+// Options page, since there's nothing to fix there.
+export class ProviderError extends Error {
+  constructor(title, message) {
+    super(message);
+    this.title = title;
+    this.openOptions = false;
+  }
+}
 
 const AMAZON_HOST_RE =
   /^(?:[a-z0-9-]+\.)*amazon\.(?:com|co\.uk|de|fr|it|es|ca|co\.jp|in|com\.au|com\.br|com\.mx|com\.be|nl|se|pl|sg|ie|com\.tr|ae|sa|eg)$/i;
@@ -300,6 +322,85 @@ export const PROVIDERS = [
         customSlug: suffixedSlug(suffix, len),
         findIfExists: false,
       };
+    },
+  },
+
+  {
+    id: "aliexpress",
+    label: "AliExpress",
+    defaults: {
+      enabled: true,
+      appKey: "",
+      appSecret: "",
+      trackingId: "",
+      shlinkTag: "aliexpress",
+    },
+    matches(url) {
+      return isAliExpressUrl(url);
+    },
+    // Async: the affiliate link has to be minted by the AliExpress Open
+    // Platform API (aliexpress.affiliate.link.generate). There's no
+    // documented URL-parameter scheme for building a tracked link by hand,
+    // so without API keys we refuse rather than shorten an untracked URL.
+    async buildLongUrl(url, cfg) {
+      const p = cfg.aliexpress ?? {};
+      const missing = [
+        ["appKey", "App Key"],
+        ["appSecret", "App Secret"],
+        ["trackingId", "Tracking ID"],
+      ].filter(([k]) => !p[k]).map(([, label]) => label);
+      if (missing.length) {
+        throw new Error(
+          `AliExpress API keys are not configured (missing ${missing.join(", ")}). ` +
+            "Add them in Options.",
+        );
+      }
+
+      let productId = aliexpressProductId(url);
+      if (!productId && isAliExpressShortLink(url)) {
+        productId = await resolveAliExpressShortLink(url);
+        if (!productId) {
+          throw new ProviderError(
+            "AliExpress short link",
+            "Couldn't resolve this short link to a product. Open it in the browser " +
+              "and click the button again on the product page.",
+          );
+        }
+      }
+      if (!productId) {
+        throw new ProviderError(
+          "Not an AliExpress product page",
+          "Couldn't find a product ID in this URL. Open a product page (/item/<id>.html) and try again.",
+        );
+      }
+
+      try {
+        return await aliexpressPromotionLink({
+          appKey: p.appKey,
+          appSecret: p.appSecret,
+          trackingId: p.trackingId,
+          sourceUrl: aliexpressCanonicalUrl(productId),
+        });
+      } catch (err) {
+        throw new ProviderError("AliExpress error", String(err?.message ?? err));
+      }
+    },
+    shlinkTag(cfg) {
+      return cfg.aliexpress?.shlinkTag || "aliexpress";
+    },
+    cleanTitle(raw) {
+      // Examples:
+      //   "Some Product Name - AliExpress 44"
+      //   "Some Product Name - AliExpress"
+      //   "Some Product Name | AliExpress"
+      //   "Aliexpress.com : Buy Some Product Name on AliExpress"
+      if (!raw) return "";
+      return String(raw)
+        .replace(/^\s*Ali[Ee]xpress\.[a-z]+\s*:\s*/i, "")
+        .replace(/^Buy\s+/i, "")
+        .replace(/\s+(?:on|from)\s+Ali[Ee]xpress\s*$/i, "")
+        .replace(/\s*[-|–—]\s*Ali[Ee]xpress(?:\s+\d+)?\s*$/i, "")
+        .trim();
     },
   },
 ];

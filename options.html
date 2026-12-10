@@ -153,6 +153,43 @@
         </label>
       </fieldset>
 
+      <fieldset>
+        <legend>AliExpress (aliexpress.com, aliexpress.us, regional sites)</legend>
+
+        <label class="checkbox">
+          <input type="checkbox" id="aliexpress_enabled" checked />
+          <span>Enabled</span>
+        </label>
+
+        <label>
+          <span>App Key</span>
+          <input type="text" id="aliexpress_appKey" placeholder="5xxxxxx" autocomplete="off" />
+          <small>From your app on the AliExpress Open Platform
+          (openservice.aliexpress.com -> App Console). Links are minted with
+          the <code>aliexpress.affiliate.link.generate</code> API; there is
+          no tracked link without it.</small>
+        </label>
+
+        <label>
+          <span>App Secret</span>
+          <input type="password" id="aliexpress_appSecret" autocomplete="off" />
+          <small>Shown next to the App Key. Used only to sign API requests
+          locally (HMAC-SHA256); it is never sent anywhere.</small>
+        </label>
+
+        <label>
+          <span>Tracking ID</span>
+          <input type="text" id="aliexpress_trackingId" placeholder="my_tracking_id" />
+          <small>Created in AliExpress Portals (portals.aliexpress.com ->
+          Tracking ID). Commission is credited to this ID.</small>
+        </label>
+
+        <label>
+          <span>Shlink tag</span>
+          <input type="text" id="aliexpress_shlinkTag" placeholder="aliexpress" />
+        </label>
+      </fieldset>
+
       <div class="row">
         <button type="submit">Save</button>
         <span id="status" role="status" aria-live="polite"></span>

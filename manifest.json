@@ -47,7 +47,9 @@
     "https://*.ebay.ch/*",
     "https://*.ebay.ie/*",
     "https://*.ebay.nl/*",
-    "https://*.ebay.pl/*"
+    "https://*.ebay.pl/*",
+    "https://api-sg.aliexpress.com/*",
+    "https://*.aliexpress.com/*"
   ],
   "background": {
     "service_worker": "background.js",

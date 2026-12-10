@@ -41,6 +41,12 @@ async function load() {
   $("ebay_shlinkTag").value = cfg.ebay.shlinkTag || "ebay";
   $("ebay_slugSuffix").value = cfg.ebay.slugSuffix || "ebay";
   $("ebay_slugLength").value = cfg.ebay.slugLength || 4;
+
+  $("aliexpress_enabled").checked = cfg.aliexpress.enabled !== false;
+  $("aliexpress_appKey").value = cfg.aliexpress.appKey || "";
+  $("aliexpress_appSecret").value = cfg.aliexpress.appSecret || "";
+  $("aliexpress_trackingId").value = cfg.aliexpress.trackingId || "";
+  $("aliexpress_shlinkTag").value = cfg.aliexpress.shlinkTag || "aliexpress";
 }
 
 async function save(event) {
@@ -76,6 +82,14 @@ async function save(event) {
       : 4,
   };
 
+  const aliexpress = {
+    enabled: $("aliexpress_enabled").checked,
+    appKey: $("aliexpress_appKey").value.trim(),
+    appSecret: $("aliexpress_appSecret").value.trim(),
+    trackingId: $("aliexpress_trackingId").value.trim(),
+    shlinkTag: $("aliexpress_shlinkTag").value.trim() || "aliexpress",
+  };
+
   if (!/^[A-Za-z0-9_-]+$/.test(ebay.slugSuffix)) {
     setStatus("eBay slug suffix can only contain letters, numbers, _ or -", "err");
     return;
@@ -102,6 +116,7 @@ async function save(event) {
     amazon,
     ubiquiti,
     ebay,
+    aliexpress,
   });
   setStatus("Saved.");
 }

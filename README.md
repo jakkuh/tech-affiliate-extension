@@ -49,6 +49,43 @@ Adding more providers is a one-file change -- see
    You can disable a provider's checkbox if you don't have an account for
    that program -- the toolbar will then refuse to mint a link there.
 
+## AliExpress
+
+Works on `aliexpress.com`, `aliexpress.us` and every subdomain (`www.`,
+`m.`, `es.`, `fr.`, `de.`, `ja.`, ...). The product ID is taken from
+`/item/<id>.html` (also `/i/<id>.html`, legacy `/store/product/...` and
+`?productId=`), and the clean URL `https://www.aliexpress.com/item/<id>.html`
+is sent to the AliExpress Open Platform API
+(`aliexpress.affiliate.link.generate` on `https://api-sg.aliexpress.com/sync`,
+HMAC-SHA256 signed in the service worker). The `s.click.aliexpress.com/e/...`
+promotion link it returns is what gets shortened, tagged `aliexpress`.
+`a.aliexpress.com/_...` and `s.click.aliexpress.com` short links are resolved
+by following their redirect. If that doesn't reveal a product, you get an
+error asking you to open the product page.
+
+There is no manual mode. AliExpress has no documented URL parameter for a
+tracked link, so without API keys the extension shows an error rather than
+shortening an untracked link. If the API declines a product (not in the
+affiliate program, etc.), its message is shown and nothing is shortened.
+
+Getting credentials:
+
+1. Join AliExpress Portals at <https://portals.aliexpress.com> and create a
+   **Tracking ID** (Account -> Tracking ID).
+2. Register as a developer at <https://openservice.aliexpress.com>, create an
+   app in the *Affiliates* category (approval can take a few days) and copy
+   its **App Key** and **App Secret** from the App Console.
+3. In Options -> AliExpress fill in:
+   - **App Key** -- identifies your Open Platform app.
+   - **App Secret** -- used only locally to sign each API request; never
+     sent over the wire.
+   - **Tracking ID** -- the Portals tracking ID that commission is credited
+     to.
+   - **Shlink tag** -- defaults to `aliexpress`.
+
+Run `node --test` to unit-check the URL parsing, the signature (against the
+worked examples in the official docs) and the response handling.
+
 ## Use
 
 1. Open any supported product page (Amazon storefront, or
@@ -197,8 +234,3 @@ node .smoke.mjs && rm .smoke.mjs
   the Shlink base URL you configured.
 - The active tab URL is read on click via the `activeTab` permission and
   used only to mint the short URL. Nothing else is logged or transmitted.
-
-## See also
-
-- [`amazon-affiliate-geo-locate`](../amazon-affiliate-geo-locate/) -- the
-  PHP wrapper that backs the Amazon provider.

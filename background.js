@@ -3,7 +3,8 @@
 // Flow:
 //   1. Resolve a provider for the active tab URL (providers.js).
 //   2. Provider builds the longUrl (Amazon -> wrapper URL, Ubiquiti -> URL
-//      with a_aid injected, etc.).
+//      with a_aid injected, AliExpress -> s.click promotion link from the
+//      Open Platform API, etc.).
 //   3. POST to Shlink with the provider's tag (+ any extra user tags).
 //   4. Copy the resulting shortUrl to the clipboard via offscreen doc.
 //   5. Show a Chrome notification + transient action badge.
@@ -30,7 +31,7 @@ async function handleClick(tab) {
   if (!provider) {
     notify(
       "Unsupported site",
-      "No affiliate provider matches this page. Supported: Amazon, Ubiquiti store.",
+      "No affiliate provider matches this page. Supported: Amazon, Ubiquiti store, eBay, AliExpress.",
       true,
     );
     return;
@@ -56,10 +57,13 @@ async function handleClick(tab) {
 
   let longUrl;
   try {
-    longUrl = provider.buildLongUrl(tab.url, cfg);
+    // await is a no-op for the synchronous builders (Amazon/Ubiquiti/eBay);
+    // AliExpress mints its link via an API call here.
+    longUrl = await provider.buildLongUrl(tab.url, cfg);
   } catch (err) {
-    notify(`${provider.label} not ready`, String(err?.message ?? err), true);
-    chrome.runtime.openOptionsPage();
+    notify(err?.title || `${provider.label} not ready`, String(err?.message ?? err), true);
+    // Config problems -> Options. Remote failures (ProviderError) -> just notify.
+    if (err?.openOptions !== false) chrome.runtime.openOptionsPage();
     return;
   }
 
